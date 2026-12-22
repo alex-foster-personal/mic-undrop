@@ -1,0 +1,28 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - run: ./build.sh
+      - run: .build/release/MicUndrop --selftest
+      # tests/test_mic_undrop.sh is not run here: it reads live audio devices, and hosted
+      # runners may have none.
+      - name: Check shell script syntax
+        run: for f in build.sh install.sh tests/test_mic_undrop.sh; do bash -n "$f" || exit 1; done

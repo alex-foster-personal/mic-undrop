@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Shipped in Contents/Library/LaunchAgents and registered by the app itself (SMAppService,
+     AgentService.swift). No $HOME paths are possible here, so the agent opens its own log
+     (~/Library/Logs/io.github.alex-foster-personal.mic-undrop.log). -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>io.github.alex-foster-personal.mic-undrop</string>
+  <key>BundleProgram</key><string>Contents/MacOS/MicUndrop</string>
+  <key>ProgramArguments</key><array><string>MicUndrop</string><string>--agent</string></array>
+  <key>AssociatedBundleIdentifiers</key><array><string>io.github.alex-foster-personal.mic-undrop</string></array>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>30</integer>
+</dict>
+</plist>

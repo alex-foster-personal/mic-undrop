@@ -11,6 +11,8 @@ an app has opened their microphone, and macOS has dropped them to headset mode.
 Needs macOS 14 or later and the Swift toolchain (Xcode or the Command Line Tools). No
 third-party dependencies.
 
+Started Tue 22 Sep 2026 as a private tool. This public copy was cleaned up and published, with a fresh history, on Wed 23 Dec 2026.
+
 ## Install
 
 ```

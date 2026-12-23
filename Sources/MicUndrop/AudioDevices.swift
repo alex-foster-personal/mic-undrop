@@ -17,6 +17,21 @@ struct AudioDevice: Equatable {
         transport == kAudioDeviceTransportTypeBluetooth || transport == kAudioDeviceTransportTypeBluetoothLE
     }
 
+    /// The transport as the panel's sentence says it.
+    var transportName: String {
+        switch transportLabel {
+        case "built-in": return "the built-in microphone"
+        case "bluetooth", "bluetooth-le": return "Bluetooth"
+        case "usb", "hdmi": return transportLabel.uppercased()
+        case "displayport": return "DisplayPort"
+        case "airplay": return "AirPlay"
+        case "thunderbolt": return "Thunderbolt"
+        case "continuity": return "Continuity Camera"
+        case "aggregate", "virtual": return "\(transportLabel == "virtual" ? "a virtual" : "an aggregate") device"
+        default: return "another device"
+        }
+    }
+
     var transportLabel: String {
         switch transport {
         case kAudioDeviceTransportTypeBuiltIn: return "built-in"

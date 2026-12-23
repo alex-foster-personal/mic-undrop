@@ -6,6 +6,8 @@ wreck playback, and offers one click to give the mic back.
 **For you if** your Bluetooth headphones suddenly sound muffled and mono during or after a call:
 an app has opened their microphone, and macOS has dropped them to headset mode.
 
+![Headphones drop from stereo to mono when a call opens their microphone; the red panel says so, one click on Switch gives the microphone back to the Mac, and the menu bar symbol goes from red to plain](docs/demo.gif)
+
 Needs macOS 14 or later and the Swift toolchain (Xcode or the Command Line Tools). No
 third-party dependencies.
 
@@ -46,6 +48,7 @@ BIN="build/Mic Undrop.app/Contents/MacOS/MicUndrop"
 "$BIN" --show-panel # the menu bar item's left click, headlessly
 "$BIN" --login-item on|off|status
 "$BIN" --selftest   # pure rules, nothing touched
+"$BIN" --render-preview DIR   # draw the real panel and menu bar symbols to PNG files, made-up devices, nothing on screen
 bash tests/test_mic_undrop.sh   # the above plus the live CLI contract, ~5s
 ```
 

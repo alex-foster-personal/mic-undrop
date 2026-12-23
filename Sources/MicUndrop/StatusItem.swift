@@ -39,13 +39,16 @@ final class StatusItemController {
         }
     }
 
+    static func glyph(alerting: Bool) -> NSImage? {
+        NSImage(systemSymbolName: alerting ? "mic.slash.fill" : "mic",
+                accessibilityDescription: alerting ? "Mic Undrop: something took the mic" : "Mic Undrop: input is fine")
+    }
+
     /// Both the glyph and the tooltip are re-derived from the live verdict, so the menu bar
     /// never claims a state the app is not in.
     func setAlerting(_ alerting: Bool, input: AudioDevice?) {
         guard let button = item.button else { return }
-        let symbol = alerting ? "mic.slash.fill" : "mic"
-        let description = alerting ? "Mic Undrop: something took the mic" : "Mic Undrop: input is fine"
-        button.image = NSImage(systemSymbolName: symbol, accessibilityDescription: description)
+        button.image = Self.glyph(alerting: alerting)
         button.image?.isTemplate = !alerting
         button.contentTintColor = alerting ? .systemRed : nil
         button.toolTip = "Mic Undrop -- input: \(input?.name ?? "unknown")"

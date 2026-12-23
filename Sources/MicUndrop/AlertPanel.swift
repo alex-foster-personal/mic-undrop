@@ -60,7 +60,7 @@ final class AlertPanel {
 
     // MARK: - content
 
-    private func buildContent(offender: AudioDevice, targets: [AudioDevice], reason: String) -> NSView {
+    func buildContent(offender: AudioDevice, targets: [AudioDevice], reason: String) -> NSView {
         let root = NSView(frame: .zero)
         root.wantsLayer = true
         root.layer?.backgroundColor = NSColor(calibratedRed: 0.12, green: 0.02, blue: 0.03, alpha: 0.97).cgColor
@@ -70,9 +70,7 @@ final class AlertPanel {
         pulse(root.layer!)
 
         let headline = label(Rules.headline(for: offender), size: 22, weight: .bold, color: .systemRed)
-        // Only Bluetooth is certain to lose quality; a USB or virtual device may not.
-        let dropped = reason == AlertReason.bluetoothHoldsInput.rawValue ? "has" : "may have"
-        let subtitle = label("Mic is live on \(offender.transportLabel) -- playback \(dropped) dropped to headset-mode quality (\(reason)).",
+        let subtitle = label(Rules.subtitle(for: offender, reason: reason),
                              size: 12, weight: .regular, color: NSColor.white.withAlphaComponent(0.72))
         subtitle.lineBreakMode = .byWordWrapping
         subtitle.preferredMaxLayoutWidth = 460
@@ -141,10 +139,15 @@ final class AlertPanel {
         return field
     }
 
+    /// The border at one moment of the pulse: 0 is the dim end, 1 the bright end.
+    static func pulseColor(_ phase: CGFloat) -> NSColor {
+        NSColor.systemRed.withAlphaComponent(0.30 + 0.70 * phase)
+    }
+
     private func pulse(_ layer: CALayer) {
         let animation = CABasicAnimation(keyPath: "borderColor")
-        animation.fromValue = NSColor.systemRed.withAlphaComponent(0.30).cgColor
-        animation.toValue = NSColor.systemRed.cgColor
+        animation.fromValue = Self.pulseColor(0).cgColor
+        animation.toValue = Self.pulseColor(1).cgColor
         animation.duration = 0.62
         animation.autoreverses = true
         animation.repeatCount = .infinity

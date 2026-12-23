@@ -52,6 +52,17 @@ enum Rules {
         "\(device.name) have taken mac audio"
     }
 
+    /// The panel's second line. The reason codes stay in `--report`; any other text is shown as it is.
+    static func subtitle(for device: AudioDevice, reason: String) -> String {
+        let live = "Mic is live on \(device.transportName)."
+        switch AlertReason(rawValue: reason) {
+        case .bluetoothHoldsInput: return live + " Playback has dropped to headset-mode quality."
+        // Only Bluetooth is certain to lose quality; a USB or virtual device may not.
+        case .sameDeviceBothWays: return live + " Playback may have dropped to headset-mode quality."
+        case nil: return live + " " + reason
+        }
+    }
+
     /// Match a `--switch` argument against a device by UID first, then exact name, then a
     /// case-insensitive substring of the name. Ambiguity is an error rather than a guess.
     static func resolve(_ key: String, in devices: [AudioDevice]) throws -> AudioDevice {

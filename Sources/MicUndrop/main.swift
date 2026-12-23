@@ -7,6 +7,7 @@
 //   --devices   every input device, built-in first (the panel's button order).
 //   --switch X  the panel's "Switch" button, by UID, exact name, or unique substring.
 //   --demo      show the panel against a fake offender, to eyeball it without headphones.
+//   --render-preview DIR   the real panel and menu bar symbols as PNG files, with made-up devices.
 //   --selftest  the pure rules, with fixtures.
 //   --doctor [--dry-run]   the menu's Check and fix: checks, then safe fixes.
 //               0 clean, 1 broken, 3 degraded, 2 cannot look (Health.swift)
@@ -113,10 +114,23 @@ private func runningInstanceCount() -> Int {
     return text.split(separator: "\n").filter { $0 != mine }.count
 }
 
-// MARK: - selftest
+// MARK: - selftest and preview
 
 private func device(_ name: String, _ transport: UInt32, input: Bool = true, output: Bool = true) -> AudioDevice {
     AudioDevice(id: 0, uid: "uid-\(name)", name: name, transport: transport, hasInput: input, hasOutput: output)
+}
+
+private func runRenderPreview(_ path: String) -> Int32 {
+    let headphones = device("Example Headphones", kAudioDeviceTransportTypeBluetooth)
+    let builtIn = device("MacBook Pro Microphone", kAudioDeviceTransportTypeBuiltIn, output: false)
+    let desk = device("USB Microphone", kAudioDeviceTransportTypeUSB, output: false)
+    do {
+        try Preview.write(to: URL(fileURLWithPath: path), offender: headphones, devices: [headphones, builtIn, desk])
+        return 0
+    } catch {
+        FileHandle.standardError.write("[ERROR] \(error)\n".data(using: .utf8)!)
+        return 2
+    }
 }
 
 private func runSelftest() -> Int32 {
@@ -160,6 +174,15 @@ private func runSelftest() -> Int32 {
 
     check("the headline reads as designed",
           Rules.headline(for: headphones) == "Example Headphones have taken mac audio")
+    check("the second line says Bluetooth playback has dropped, without the reason code",
+          Rules.subtitle(for: headphones, reason: AlertReason.bluetoothHoldsInput.rawValue)
+              == "Mic is live on Bluetooth. Playback has dropped to headset-mode quality.")
+    check("for a usb headset it only says playback may have dropped",
+          Rules.subtitle(for: usbHeadset, reason: AlertReason.sameDeviceBothWays.rawValue)
+              == "Mic is live on USB. Playback may have dropped to headset-mode quality.")
+    check("the test panel still says nothing is wrong",
+          Rules.subtitle(for: builtInMic, reason: "Test, nothing is actually wrong.")
+              == "Mic is live on the built-in microphone. Test, nothing is actually wrong.")
 
     check("a device resolves by uid", (try? Rules.resolve("uid-USB Microphone", in: [headphones, usbMic]))?.name == usbMic.name)
     check("a device resolves by a unique substring", (try? Rules.resolve("microphone", in: [headphones, usbMic]))?.name == usbMic.name)
@@ -314,7 +337,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let verdict = Rules.verdict(input: state.input, output: state.output)
         panel.show(offender: offender,
                    targets: Rules.switchTargets(devices: state.devices, excluding: state.input),
-                   reason: verdict.reason ?? "test -- nothing is actually wrong")
+                   reason: verdict.reason ?? "Test, nothing is actually wrong.")
     }
 
     /// The menu's Check and fix. Runs off the main thread, then says what happened in one
@@ -372,6 +395,12 @@ case "--show-panel":
     }
     print("[OK] asked \(others) running instance(s) to show the panel")
     exit(0)
+case "--render-preview":
+    guard arguments.count == 2 else {
+        FileHandle.standardError.write("[ERROR] --render-preview needs a folder\n".data(using: .utf8)!)
+        exit(2)
+    }
+    exit(runRenderPreview(arguments[1]))
 case "--selftest": exit(runSelftest())
 case "--login-item":
     switch arguments.count == 2 ? arguments[1] : "status" {
@@ -400,6 +429,7 @@ case "--help":
       --show-panel the menu bar item's left click: show the panel in the running instance
       --login-item on|off|status   the menu's Start at Login checkbox
       --demo       show the panel against a fake offender
+      --render-preview DIR   draw the panel to PNG files, offscreen, with made-up devices
       --doctor [--dry-run]   the menu's Check and fix: applies safe fixes, or only looks. 0 clean, 1 broken, 3 degraded, 2 cannot look
       --selftest   the pure rules
       --ensure-agents   register the watcher agent with launchd (SMAppService), migrate a legacy one, start it

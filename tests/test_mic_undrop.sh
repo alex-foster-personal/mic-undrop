@@ -41,6 +41,13 @@ check "a failed --switch left the input device alone" "$([[ "$before" == "$after
 "$BIN" --doctor --dry-run >/dev/null 2>&1; drc=$?
 check "--doctor --dry-run exits 0, 1 or 3" "$([[ $drc -eq 0 || $drc -eq 1 || $drc -eq 3 ]] && echo 1 || echo 0)"
 
+# T-live-7: the README picture's drawing option writes the panel and both symbols, with nothing on screen.
+drawn="$(mktemp -d)"
+"$BIN" --render-preview "$drawn" >/dev/null 2>&1; prc=$?
+check "--render-preview draws the panel and both menu bar symbols" \
+  "$([[ $prc -eq 0 && $(wc -c < "$drawn/panel-bright.png") -gt 20000 && -s "$drawn/panel-dim.png" && -s "$drawn/mic-fine.png" && -s "$drawn/mic-taken.png" ]] && echo 1 || echo 0)"
+rm -rf "$drawn"
+
 # T-live-5: unknown flags are an error, never a silent fall-through into the watcher.
 "$BIN" --nonsense >/dev/null 2>&1
 check "an unknown flag exits non-zero instead of starting the watcher" "$([[ $? -ne 0 ]] && echo 1 || echo 0)"
